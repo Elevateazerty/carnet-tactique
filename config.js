@@ -1,0 +1,3 @@
+// Réglages serveur. Vides = mode local (tout marche, sauf comptes, ligues entre amis et alertes appli fermée).
+// Après la mise en ligne : URL et clé publique « anon » du projet Supabase, clé publique VAPID des notifications.
+window.CONFIG_SERVEUR = { supabaseUrl: "https://cshqgwyodrutobyyyrtk.supabase.co", supabaseCle: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImNzaHFnd3lvZHJ1dG9ieXl5cnRrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU4MDg1NTcsImV4cCI6MjExMTM4NDU1N30.tlmYKbLFhxA1PtfrZLUS1HmSipDLd2KLMsVhdQL_4YY", vapidPublique: "BCNrOZa-THOFtxqStZn6JUpCyv2BvKgOfKaDJvOUZqJeiW0VrrtBkABHIkYgJyv8dBZvwl_CTqXV1ADyFGIN9Ig" };

@@ -1,0 +1,24 @@
+# Met à jour saison.js tout seul (calendrier, effectifs, compos, stats) puis Netlify republie le site.
+name: Données de la saison
+on:
+  schedule:
+    - cron: "15 4 * * *"     # chaque nuit (4 h 15 UTC)
+    - cron: "30 23 * * 0,3"  # en plus après les soirées de match (dimanche, mercredi)
+  workflow_dispatch: {}
+jobs:
+  maj:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python3 outils/recuperer.py rapide
+      - name: Publier si ça a changé
+        run: |
+          git config user.name "maj-auto"
+          git config user.email "maj-auto@users.noreply.github.com"
+          git add saison.js
+          git diff --cached --quiet || (git commit -m "Données du $(date -u +%d/%m/%Y)" && git push)

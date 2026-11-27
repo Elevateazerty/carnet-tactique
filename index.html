@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Carnet tactique</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&family=Bodoni+Moda:ital,opsz,wght@0,6..96,500;1,6..96,500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icones/logo.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icones/apple-touch.png">
+<meta name="theme-color" content="#0f0f0f">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Carnet">
+</head>
+<body>
+<header class="tete">
+  <a class="marque" href="#accueil" onclick="aller('accueil');return false" aria-label="Carnet tactique, accueil"><img src="icones/logo.svg" alt="" width="34" height="34"><span class="mot"><span class="m1">CARNET</span><span class="m2">tactique</span></span></a>
+  <nav class="onglets" role="tablist">
+    <button data-vue="tableau" class="actif">Tableau</button>
+    <button data-vue="calendrier">Calendrier</button>
+    <button data-vue="equipes">Équipes</button>
+    <button data-vue="dossier">Dossier</button>
+    <button data-vue="club">Mon club</button>
+    <button data-vue="quiz">Jeux</button>
+  </nav>
+</header>
+<div id="bandeau-fav" class="bandeau-fav" hidden></div>
+<div id="toasts" class="toasts" aria-live="polite"></div>
+
+<main>
+  <!-- TABLEAU -->
+  <section id="vue-tableau" class="vue actif">
+    <div class="tableau">
+      <div class="terrain-zone">
+        <div class="barre-outils">
+          <div class="groupe" id="outils">
+            <button data-outil="deplacer" class="actif" title="Déplacer les joueurs et le ballon">Déplacer</button>
+            <button data-outil="course" title="Flèche de course">Course</button>
+            <button data-outil="passe" title="Flèche de passe en pointillés">Passe</button>
+            <button data-outil="zone" title="Zone à cibler">Zone</button>
+            <button data-outil="gomme" title="Cliquer un tracé pour l'effacer">Gomme</button>
+          </div>
+          <div class="groupe" id="couleurs">
+            <button data-couleur="#f4f1ea" class="actif pastille" style="--c:#f4f1ea" title="Craie"></button>
+            <button data-couleur="#7fb2ff" class="pastille" style="--c:#7fb2ff" title="Bleu"></button>
+            <button data-couleur="#ff8a5c" class="pastille" style="--c:#ff8a5c" title="Orange"></button>
+            <button data-couleur="#ffd84d" class="pastille" style="--c:#ffd84d" title="Jaune"></button>
+          </div>
+          <div class="groupe" id="phases">
+            <button data-phase="def" class="actif">Sans ballon</button>
+            <button data-phase="off">Avec ballon</button>
+          </div>
+        </div>
+        <svg id="terrain" viewBox="-30 -30 1110 740" aria-label="Terrain tactique"></svg>
+        <div class="sequence" id="sequence">
+          <div class="seq-tete"><h3>Séquence animée</h3><span class="sous">Place les joueurs, ajoute une étape, recommence. Puis lis ou exporte en vidéo.</span></div>
+          <div class="seq-ligne">
+            <button id="seq-ajout" class="principal">+ Étape</button>
+            <div id="seq-etapes" class="seq-etapes"></div>
+          </div>
+          <div class="seq-ligne">
+            <button id="seq-jouer">▶ Lire</button>
+            <label class="sous">Vitesse <select id="seq-vitesse" class="auto"><option value="1.6">Lente</option><option value="1.1" selected>Normale</option><option value="0.7">Rapide</option></select></label>
+            <input id="seq-titre" placeholder="Titre de la vidéo (ex. Pressing sur la relance)">
+            <button id="seq-video">Exporter la vidéo (9:16)</button>
+            <button id="seq-vider">Vider</button>
+          </div>
+          <p class="sous" id="seq-etat"></p>
+        </div>
+        <p class="aide">Glisse les joueurs. Clique sur un joueur pour le renommer. Chaque phase garde ses propres positions et tracés.</p>
+      </div>
+
+      <aside class="panneau">
+        <div class="bloc">
+          <h3><span class="puce bleu"></span>Mon équipe</h3>
+          <select id="mon-eq"></select>
+          <input id="mon-nom" placeholder="Nom de mon équipe">
+          <div class="ligne"><label>Système</label><select id="mon-systeme"></select></div>
+          <div class="ligne"><button id="mon-xi" class="large">Charger son dernier onze</button></div>
+        </div>
+
+        <div class="bloc">
+          <h3><span class="puce orange"></span>Adversaire</h3>
+          <select id="adv-eq"></select>
+          <div class="ligne"><label>Système</label><select id="adv-systeme"></select></div>
+          <div id="adv-fiche" class="fiche"></div>
+        </div>
+
+        <div class="bloc" id="bloc-joueur" hidden>
+          <h3>Joueur sélectionné</h3>
+          <div class="ligne"><label>N°</label><input id="j-num" type="number" min="1" max="99" class="court"></div>
+          <div class="ligne"><label>Nom</label><input id="j-nom" placeholder="Nom du joueur" list="liste-joueurs"></div>
+          <datalist id="liste-joueurs"></datalist>
+        </div>
+
+        <div class="bloc">
+          <h3>Plan de match</h3>
+          <textarea id="notes" rows="6" placeholder="Pressing : …&#10;Sortie de balle : …&#10;Point faible adverse : …&#10;Coups de pied arrêtés : …"></textarea>
+        </div>
+
+        <div class="bloc">
+          <h3>Mes plans</h3>
+          <div class="ligne">
+            <input id="plan-nom" placeholder="ex. PSG – OM, plan A">
+            <button id="plan-sauver" class="principal">Sauver</button>
+          </div>
+          <ul id="plans" class="plans"></ul>
+          <div class="ligne actions">
+            <button id="effacer-traces">Effacer tracés</button>
+            <button id="replacer">Replacer</button>
+            <button id="export">Image PNG</button>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- CALENDRIER -->
+  <section id="vue-calendrier" class="vue">
+    <div class="entete-vue">
+      <h2>Calendrier 2026-27</h2>
+      <p class="sous">Tous les matchs de la saison. Clique sur un jour, puis sur un match pour sa fiche (buts, cartons, stats, compos). Mise à jour automatique : <span class="etat-synchro"></span>.</p>
+    </div>
+    <div class="filtres">
+      <div id="cal-comps" class="filtres-in"></div>
+      <select id="cal-equipe" class="auto"></select>
+    </div>
+    <div class="cal">
+      <div class="cal-mois">
+        <div class="cal-nav"><button id="cal-prec" aria-label="Mois précédent">←</button><h3 id="cal-titre"></h3><button id="cal-suiv" aria-label="Mois suivant">→</button><button id="cal-auj">Aujourd'hui</button></div>
+        <div class="cal-grille" id="cal-grille"></div>
+        <div class="legende" id="cal-legende"></div>
+      </div>
+      <div class="cal-jour">
+        <h3 id="jour-titre"></h3>
+        <div id="jour-liste"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ÉQUIPES -->
+  <section id="vue-equipes" class="vue">
+    <div id="eq-liste">
+      <div class="entete-vue">
+        <h2>Équipes</h2>
+        <p class="sous">Coach (vérifié le <span class="maj"></span>), système réellement utilisé sur les derniers matchs, effectif complet et calendrier de chaque équipe.</p>
+      </div>
+      <div class="filtres">
+        <input id="recherche-eq" placeholder="Chercher une équipe, un coach ou un joueur">
+        <div id="filtre-eq" class="filtres-in"></div>
+      </div>
+      <div id="grille-eq" class="grille"></div>
+    </div>
+    <div id="eq-fiche" hidden></div>
+  </section>
+
+  <!-- DOSSIER -->
+  <section id="vue-dossier" class="vue">
+    <div class="entete-vue no-print">
+      <h2>Dossier adversaire</h2>
+      <p class="sous">Tout ce qu'il faut savoir avant d'affronter une équipe, calculé sur ses vrais matchs de la saison : système, onze probable, forme, buteurs, moments forts et faibles, profil de jeu.</p>
+    </div>
+    <div class="filtres no-print">
+      <label class="sous">Mon équipe <select id="do-moi" class="auto"></select></label>
+      <label class="sous">Adversaire <select id="do-adv" class="auto"></select></label>
+      <button id="do-generer" class="principal">Générer le dossier</button>
+    </div>
+    <div id="do-corps"></div>
+  </section>
+
+  <!-- MON CLUB -->
+  <section id="vue-club" class="vue"><div id="club-corps"></div></section>
+
+
+  <!-- QUIZ -->
+  <section id="vue-quiz" class="vue">
+    <div id="quiz-menu">
+      <div class="entete-vue"><h2>Jeux</h2><p class="sous">Le joueur du jour, et trois quiz à trois niveaux.</p></div>
+      <div class="jeux">
+        <article class="jeu">
+          <h3>Qui suis-je ?</h3>
+          <p>Cinq indices, du plus dur au plus facile. Moins tu en utilises, plus tu marques.</p>
+          <div class="niveaux" data-jeu="qui">
+            <button data-niv="1">Facile</button><button data-niv="2">Moyen</button><button data-niv="3">Difficile</button>
+          </div>
+        </article>
+        <article class="jeu">
+          <h3>Cite des joueurs</h3>
+          <p>L'effectif actuel d'une équipe, ou les joueurs de toute l'histoire d'un club, contre la montre.</p>
+          <select id="cite-club"></select>
+          <div class="niveaux" data-jeu="cite">
+            <button data-niv="1">5 en 3 min</button><button data-niv="2">11 en 2 min</button><button data-niv="3">15 en 90 s</button>
+          </div>
+        </article>
+        <article class="jeu">
+          <h3>Qui est le coach ?</h3>
+          <p>Les coachs de la saison 2026-27. Au niveau difficile, c'est l'inverse : retrouve le club.</p>
+          <div class="niveaux" data-jeu="coach">
+            <button data-niv="1">Facile</button><button data-niv="2">Moyen</button><button data-niv="3">Difficile</button>
+          </div>
+        </article>
+      </div>
+      <p class="records" id="records"></p>
+    </div>
+    <div id="quiz-jeu" hidden></div>
+  </section>
+</main>
+
+<dialog id="fiche-match" aria-label="Fiche du match">
+  <button id="fm-fermer" class="fermer" aria-label="Fermer">×</button>
+  <div id="fm-corps"></div>
+</dialog>
+
+<script src="saison.js"></script>
+<script src="data.js"></script>
+<script src="app.js"></script>
+<script src="anim.js"></script>
+<script src="dossier.js"></script>
+<script src="club.js"></script>
+<script src="jeu.js"></script>
+<script src="favoris.js"></script>
+<script src="partage.js"></script>
+<script src="pronos.js"></script>
+<script src="joueurs.js"></script>
+<script src="tableaupro.js"></script>
+<script src="jeux2.js"></script>
+<script src="accueil.js"></script>
+<script src="theme.js"></script>
+<script src="mobile.js"></script>
+<script src="tableau3.js"></script>
+<script src="finitions.js"></script>
+<script src="config.js"></script>
+<script src="comptes.js"></script>
+</body>
+</html>
