@@ -275,11 +275,19 @@ def effectifs_l3(equipes):
         if tid not in equipes:
             print("  ! équipe absente du calendrier :", tid)
             continue
-        e = effectif_wiki(wikitexte(titre))
-        equipes[tid]["effectif"] = e
+        e = []
+        for essai in range(3):  # Wikipedia freine parfois (429) : on patiente puis on réessaie
+            e = effectif_wiki(wikitexte(titre))
+            if e:
+                break
+            time.sleep(20)
+        if e:
+            equipes[tid]["effectif"] = e
+        else:
+            print("  ! effectif non reçu, on garde l'ancien :", titre)
         equipes[tid]["sourceEffectif"] = "Wikipedia"
         print(f"  {equipes[tid]['nom']} : {len(e)} joueurs", flush=True)
-        time.sleep(0.5)
+        time.sleep(2)
 
 
 def rapide():
